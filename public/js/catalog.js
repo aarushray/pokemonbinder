@@ -9,6 +9,8 @@
     // Purple keeps its original id (saved designs, carts and stock use it); only the shade changed.
     // The shade is matched to a photo of a real engraved purple binder.
     { id: '#614875', name: 'Purple', hex: '#6c46a0', depth: 300 },
+    // Matched to a photo of the real binder material.
+    { id: '#dcc5fb', name: 'Lilac Purple', hex: '#dcc5fb', depth: 700 },
     { id: '#445479', name: 'Navy Blue', hex: '#445479' },
     { id: '#fbcb46', name: 'Yellow', hex: '#fbcb46' },
     { id: '#395143', name: 'Green', hex: '#395143' },
