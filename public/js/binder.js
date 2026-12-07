@@ -584,12 +584,12 @@
   // Seen from above, the binder is a rounded rectangle: the spine is flat across the middle and
   // curves smoothly round into each cover. The upright faces are flat pictures drawn one pixel
   // column at a time to fake perspective.
-  const SPINE_TURN = (24 * Math.PI) / 180; // how far the binder is turned away from facing the spine
+  const SPINE_TURN = (22 * Math.PI) / 180; // how far the binder is turned away from facing the spine
   const SPINE_THICK = 0.2; // spine width as a fraction of the cover width, unless the type sets `thick`
-  const SPINE_ROUND = 0.3; // radius of the spine's rounded corners, as a fraction of its width
+  const SPINE_ROUND = 0.46; // radius of the spine's rounded corners, as a fraction of its width
   const RIM = 0.08; // thickness of the covers seen along the top edge, as a fraction of the spine width
-  const CAMERA = 2.2; // camera distance in binder heights (smaller = stronger perspective)
-  const EYE = 0.3; // how far the camera is above the binder's top, in binder heights
+  const CAMERA = 3; // camera distance in binder heights (smaller = stronger perspective)
+  const EYE = 0.012; // how far the camera is above the binder's top, in binder heights
 
   // The spine, unrolled flat: the binder's fabric with the logo in the middle, about `logoSpace` px
   // across.
@@ -599,8 +599,8 @@
     c.height = h;
     const g = c.getContext('2d');
     g.drawImage(renderSurface(base, null, w, h, 0, w, scale, texture, depth), 0, 0);
-    // The logo, hot-pressed (darker than the fabric) and turned to read from bottom to top (as on the
-    // real binders, the TG mark at the bottom), centred on the spine. A faint light edge beside each stroke makes it look pressed in. On very light
+    // The logo, hot-pressed (darker than the fabric) and turned to read from top to bottom (as on the
+    // real binders, the TG mark at the top), centred on the spine. A faint light edge beside each stroke makes it look pressed in. On very light
     // binders (white) the press stays near the binder's colour, with a soft shadow edge so it shows.
     if (logoMask) {
       const aspect = logoMask.w / logoMask.h;
@@ -611,8 +611,8 @@
       const edge = tintedLogo(shade(base, dark ? 1.5 : 1.12), len);
       g.save();
       g.translate(w / 2, h / 2);
-      g.rotate(-Math.PI / 2);
-      const off = -Math.max(1, 1.5 * scale); // negative: the turn flips which way is down-right
+      g.rotate(Math.PI / 2);
+      const off = Math.max(1, 1.5 * scale);
       if (light) {
         g.globalAlpha = 0.55;
         g.drawImage(tintedLogo(shade(base, 0.72), len), -logo.width / 2 - off, -logo.height / 2 + off);
@@ -667,7 +667,7 @@
       if (i) length += Math.hypot(p[0] - curve[i - 1][0], p[1] - curve[i - 1][1]);
       return { p, len: length };
     });
-    const spine = spineFace(base, texture, depth, Math.round(length), bh, scale, dark, thick * 0.6);
+    const spine = spineFace(base, texture, depth, Math.round(length), bh, scale, dark, thick * 0.85);
 
     // Turn by SPINE_TURN, push away from the camera, then project. The camera is EYE binder heights
     // above the top edge, so a point at height y (0 = top edge, bh = bottom) is drawn at
