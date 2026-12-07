@@ -356,6 +356,28 @@ async function updateInventory(req, res) {
   sendJson(res, 200, { inventory: readInventory(), unavailable: db.settings.unavailable });
 }
 
+// PUT /api/inventory { counts: { typeId: { colourId: count } } } (admin): replaces every count at once,
+// e.g. after a stocktake. Each binder size and colour not in `counts` is set to 0, so every colour is
+// tracked; colours at 0 are crossed out and the rest made available.
+async function replaceInventory(req, res) {
+  const { counts } = JSON.parse(await readBody(req, 64 * 1024));
+  if (!counts || typeof counts !== 'object') throw badRequest('Send the stock counts to save.');
+  const inventory = {};
+  const db = readDb();
+  for (const t of BINDER_TYPES) {
+    inventory[t.id] = {};
+    for (const c of t.colors) {
+      const n = counts[t.id] && counts[t.id][c] !== undefined ? Number(counts[t.id][c]) : 0;
+      if (!(Number.isInteger(n) && n >= 0 && n <= 99999)) throw badRequest(`${t.name} ${colorName(c)}: stock must be a whole number from 0 to 99999.`);
+      inventory[t.id][c] = n;
+      crossOut(db, t.id, c, n === 0);
+    }
+  }
+  writeInventory(inventory);
+  writeDb(db);
+  sendJson(res, 200, { inventory: readInventory(), unavailable: db.settings.unavailable });
+}
+
 function writeInventory(inventory) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   fs.writeFileSync(INVENTORY_FILE + '.tmp', JSON.stringify(inventory, null, 2));
@@ -1121,9 +1143,10 @@ http.createServer(async (req, res) => {
       if (!(await requireAdmin(req, res))) return;
       return await updateStock(req, res);
     }
-    if (pathname === '/api/inventory' && (req.method === 'GET' || req.method === 'PATCH')) {
+    if (pathname === '/api/inventory' && ['GET', 'PATCH', 'PUT'].includes(req.method)) {
       if (!(await requireAdmin(req, res))) return;
       if (req.method === 'GET') return sendJson(res, 200, readInventory());
+      if (req.method === 'PUT') return await replaceInventory(req, res);
       return await updateInventory(req, res);
     }
     if (pathname === '/api/settings' && req.method === 'PATCH') {

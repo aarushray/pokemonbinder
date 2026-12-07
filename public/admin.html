@@ -111,6 +111,12 @@
         <div class="inventory-scroll">
           <table id="inventory" class="inventory-table"></table>
         </div>
+        <details class="stock-import">
+          <summary>Replace all counts from a list</summary>
+          <p class="note">For a stocktake: one line per binder size, colour and count, e.g. <code>9-slots, Orange, 10</code>. Lines for the same size and colour are added together. Everything not in the list is set to 0 (and crossed out).</p>
+          <textarea id="stockImport" rows="10" spellcheck="false" aria-label="Stock list"></textarea>
+          <button id="stockImportBtn" class="btn" type="button">Replace all counts</button>
+        </details>
         <p id="inventoryStatus" class="status" hidden></p>
       </div>
     </section>

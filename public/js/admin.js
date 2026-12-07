@@ -1122,6 +1122,44 @@
     renderInventory();
   }
 
+  // Replace every count from a pasted list ("9-slots, Orange, 10" per line); anything not listed
+  // becomes 0. Nothing is saved unless every line is understood.
+  document.getElementById('stockImportBtn').addEventListener('click', async () => {
+    const counts = {};
+    const problems = [];
+    const lines = document.getElementById('stockImport').value.split('\n').map((l) => l.trim()).filter(Boolean);
+    for (const line of lines) {
+      const parts = line.split(',').map((x) => x.trim());
+      const t = Binder.TYPES.find((x) => Shop.normTag(x.name) === Shop.normTag(parts[0] || ''));
+      const c = Binder.COLORS.find((x) => Shop.normTag(x.name) === Shop.normTag(parts[1] || ''));
+      const n = Number(parts[2]);
+      if (parts.length !== 3 || !t || !c || !Number.isInteger(n) || n < 0) problems.push(line);
+      else if (!t.colors.includes(c.id)) problems.push(`${line} (${t.name} doesn't come in ${c.name})`);
+      else {
+        counts[t.id] = counts[t.id] || {};
+        counts[t.id][c.id] = (counts[t.id][c.id] || 0) + n;
+      }
+    }
+    if (!lines.length) return showInventoryStatus('Paste the stock list first.', true);
+    if (problems.length) return showInventoryStatus(`Nothing saved. These lines weren't understood: ${problems.join('; ')}`, true);
+    const total = Object.values(counts).reduce((s, byColor) => s + Object.values(byColor).reduce((a, b) => a + b, 0), 0);
+    if (!confirm(`Replace all stock counts with this list (${total} binders)? Every size and colour not listed becomes 0.`)) return;
+    try {
+      const saved = await adminFetch('/api/inventory', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ counts }),
+      });
+      inventory = saved.inventory;
+      stock = saved.unavailable;
+      renderStock();
+      renderInventory();
+      showInventoryStatus(`Stock replaced: ${total} binders in total. Colours at 0 are crossed out.`);
+    } catch (err) {
+      showInventoryStatus(err.message, true);
+    }
+  });
+
   renderInventory();
   adminFetch('/api/inventory').then((saved) => {
     inventory = saved;
