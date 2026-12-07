@@ -513,7 +513,7 @@ const Shop = (() => {
 
   // Drops cart lines whose design has since been deleted from the shop.
   // Slides for a binder preview: the front cover (the page's own canvas, with the design), the spine
-  // (with the TCGEngrave logo down it) and the back cover (logo in the corner), switched with arrows,
+  // (with the TCGEngrave logo down it) and the plain back cover, switched with arrows,
   // the dots or a swipe. Pass { spine: false } to leave the spine out (photos of designs on hand).
   // Call setBinder(type, color, art) whenever the binder changes so the other views match; `art` is
   // { image, fit, invert } once the design has loaded.
@@ -604,7 +604,7 @@ const Shop = (() => {
     });
 
     show(0);
-    // The logo on the back cover loads separately; redraw once it's ready.
+    // The logo on the spine loads separately; redraw once it's ready.
     Binder.logoReady.then((ok) => { if (ok) redraw(); });
     return {
       show,
