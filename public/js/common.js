@@ -512,17 +512,20 @@ const Shop = (() => {
   }
 
   // Drops cart lines whose design has since been deleted from the shop.
-  // Two slides for a binder preview: the front cover (the page's own canvas, with the design) and
-  // the back cover (with the TCGEngrave logo), switched with arrows, the dots or a swipe. Call setBinder(type, color, art) whenever the binder
-  // changes so the other views match; `art` is { image, fit, invert } once the design has loaded.
+  // Slides for a binder preview: the front cover (the page's own canvas, with the design), the spine
+  // (with the TCGEngrave logo down it) and the back cover (logo in the corner), switched with arrows,
+  // the dots or a swipe. Pass { spine: false } to leave the spine out (photos of designs on hand).
+  // Call setBinder(type, color, art) whenever the binder changes so the other views match; `art` is
+  // { image, fit, invert } once the design has loaded.
   const CHEVRON = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 
-  function coverSlides(front) {
+  function coverSlides(front, { spine = true } = {}) {
     const stage = front.parentElement;
     stage.classList.add('cover-slides');
     // view: what Binder.render draws on the slide (the front is drawn by the page itself).
     const slides = [
       { label: 'Front cover', canvas: front },
+      ...(spine ? [{ label: 'Spine', view: 'spine' }] : []),
       { label: 'Back cover', view: 'back' },
     ];
     let after = front;
@@ -571,7 +574,7 @@ const Shop = (() => {
       }
       if (!binder || !sl.view || sl.drawn) return;
       // A duo's backs keep each binder on the same side as on the front view.
-      if (binder.color2) renderDuo(sl.canvas, { type: binder.type, color: binder.color, color2: binder.color2, view: sl.view });
+      if (binder.color2) renderDuo(sl.canvas, { type: binder.type, color: binder.color, color2: binder.color2, view: sl.view, ...binder.art });
       else Binder.render(sl.canvas, { ...binder.art, type: binder.type, color: binder.color, view: sl.view });
       sl.drawn = true;
     }
@@ -612,17 +615,20 @@ const Shop = (() => {
         binder = { type, color, art: { image, fit: art.fit, invert: art.invert } };
         redraw();
       },
-      // A duo: two binders side by side, in colours color (left) and color2 (right).
-      setDuo(type, color, color2) {
-        if (binder && binder.type === type && binder.color === color && binder.color2 === color2) return;
-        binder = { type, color, color2, art: {} };
+      // A duo: two binders side by side, in colours color (left) and color2 (right). `images` are
+      // their artworks once loaded (seen round the side in the spine view).
+      setDuo(type, color, color2, images = []) {
+        const [image = null, image2 = null] = images;
+        if (binder && binder.type === type && binder.color === color && binder.color2 === color2
+          && binder.art.image === image && binder.art.image2 === image2) return;
+        binder = { type, color, color2, art: { image, image2 } };
         redraw();
       },
       // Shows photos of the real binder's front and back instead of renders.
       setPhotos(front, back) {
         binder = null;
         slides[0].photo = front;
-        slides[1].photo = back;
+        slides[slides.length - 1].photo = back;
         redraw();
       },
     };

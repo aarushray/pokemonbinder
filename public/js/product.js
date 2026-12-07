@@ -47,7 +47,7 @@
     const [photo, back] = await Promise.all([design.art, design.back]
       .map((src) => (src ? Shop.loadImage(src).catch(() => null) : null)));
     if (photo) Shop.drawPhoto(canvas, photo);
-    if (photo && back) Shop.coverSlides(canvas).setPhotos(photo, back); // front/back arrows
+    if (photo && back) Shop.coverSlides(canvas, { spine: false }).setPhotos(photo, back); // front/back arrows
     return;
   }
 
@@ -102,7 +102,7 @@
     slides.setDuo(type.id, picked[0], picked[1]);
     let images = null;
     const draw = () => {
-      slides.setDuo(type.id, picked[0], picked[1]);
+      slides.setDuo(type.id, picked[0], picked[1], images || []);
       if (images) Shop.renderDuo(canvas, { image: images[0], image2: images[1], color: picked[0], color2: picked[1], type: type.id });
     };
     picked.forEach((c, i) => Shop.swatches(swatches[i], colors, c, (id) => {

@@ -599,8 +599,8 @@
     c.height = h;
     const g = c.getContext('2d');
     g.drawImage(renderSurface(base, null, w, h, 0, w, scale, texture, depth), 0, 0);
-    // The logo, hot-pressed (darker than the fabric) and turned to read from top to bottom, centred
-    // on the spine. A faint light edge beside each stroke makes it look pressed in. On very light
+    // The logo, hot-pressed (darker than the fabric) and turned to read from bottom to top (as on the
+    // real binders, the TG mark at the bottom), centred on the spine. A faint light edge beside each stroke makes it look pressed in. On very light
     // binders (white) the press stays near the binder's colour, with a soft shadow edge so it shows.
     if (logoMask) {
       const aspect = logoMask.w / logoMask.h;
@@ -611,8 +611,8 @@
       const edge = tintedLogo(shade(base, dark ? 1.5 : 1.12), len);
       g.save();
       g.translate(w / 2, h / 2);
-      g.rotate(Math.PI / 2);
-      const off = Math.max(1, 1.5 * scale);
+      g.rotate(-Math.PI / 2);
+      const off = -Math.max(1, 1.5 * scale); // negative: the turn flips which way is down-right
       if (light) {
         g.globalAlpha = 0.55;
         g.drawImage(tintedLogo(shade(base, 0.72), len), -logo.width / 2 - off, -logo.height / 2 + off);
